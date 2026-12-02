@@ -24,10 +24,16 @@ agenda sozinho; a barbearia recebe o pedido no painel web e confirma.
 | Tela | O que faz | API do Supabase |
 |---|---|---|
 | Login / Cadastro | Entrar ou criar conta de cliente | Supabase Auth (`signInWithPassword`, `signUp`) e tabela `usuario_perfil` |
-| Barbearias | Catálogo com busca por nome ou cidade | view `barbearia_publica` |
-| Barbearia | Serviços (preço, duração) e profissionais | views `servico_publico`, `profissional_publico` |
+| Início | Boas-vindas, próximo agendamento, atalhos e ofertas | views `meus_agendamentos`, `promocao_publica`; tabela `favorito` |
+| Agenda | Próximos e anteriores, com status; **Repetir** um atendimento | view `meus_agendamentos` |
+| Favoritos | Barbearias marcadas com o coração | tabela `favorito` (RLS: só as do próprio usuário) |
+| Ofertas | Promoções vigentes das barbearias | view `promocao_publica` |
+| Explorar | Catálogo com busca por nome ou cidade | view `barbearia_publica` |
+| Barbearia | Serviços, profissionais e ♡ favoritar | views `servico_publico`, `profissional_publico`; tabela `favorito` |
 | Agendar (4 passos) | Serviços → profissional → dia e horário livre → confirmar | RPCs `ocupacao_publica` e `agendar_como_cliente` |
-| Meus agendamentos | Próximos e anteriores, com status; **Repetir** um atendimento | view `meus_agendamentos` |
+| Notificações (sino) | Avisos do usuário; marcar como lida | tabela `notificacao` |
+
+As abas e a barra do topo (nome, notificações, tema claro/escuro, sair) seguem a área do cliente do site.
 
 ## Arquitetura
 ```
@@ -37,7 +43,9 @@ lib/
     auth/          login, cadastro, repositório de autenticação
     catalogo/      lista de barbearias, vitrine, repositório do catálogo
     agendamento/   agendamento em etapas, meus agendamentos, cálculo de horários livres
-    home/          casca com as abas
+    conta/         favoritos, ofertas, notificações
+    inicio/        tela de boas-vindas
+    home/          casca com as abas e a barra do topo
 test/              testes das regras puras (horários, formatos, erros, validações)
 ```
 
@@ -64,7 +72,7 @@ flutter run --dart-define-from-file=env.json                   # emulador Androi
 ```
 
 No Windows, `rodar.bat` faz tudo: valida (`flutter analyze` + `flutter test`) e sobe o app em
-`http://localhost:5555`. Abra no Chrome e use o modo de dispositivo (F12 → Ctrl+Shift+M) para ver como celular.
+`http://localhost:5555`. `atualizar.bat` gera a versão web e a serve em `http://localhost:5556`. Abra no Chrome e use o modo de dispositivo (F12 → Ctrl+Shift+M) para ver como celular.
 
 | Onde roda | `SUPABASE_URL` |
 |---|---|
@@ -81,7 +89,10 @@ flutter test      # 21 testes
 ```
 
 ## Protótipo de baixa fidelidade
-Em `docs/prototipo/`.
+Seis telas, todas consumindo a API do Supabase do CutHub (a chamada de cada uma está indicada abaixo dela).
+Fonte editável em `docs/prototipo/prototipo-baixa-fidelidade.svg`.
+
+![Protótipo de baixa fidelidade do CutHub Mobile](docs/prototipo/prototipo-baixa-fidelidade.png)
 
 ## Justificativa do tema e pesquisa de campo
 _Em elaboração: pesquisa com profissionais de barbearia (mínimo de 15 respostas), tabulada em planilha, será adicionada em `docs/pesquisa/`._
