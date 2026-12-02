@@ -95,4 +95,30 @@ Fonte editável em `docs/prototipo/prototipo-baixa-fidelidade.svg`.
 ![Protótipo de baixa fidelidade do CutHub Mobile](docs/prototipo/prototipo-baixa-fidelidade.png)
 
 ## Justificativa do tema e pesquisa de campo
-_Em elaboração: pesquisa com profissionais de barbearia (mínimo de 15 respostas), tabulada em planilha, será adicionada em `docs/pesquisa/`._
+
+**Situação da coleta:** 3 respostas até 02/12/2026, abaixo do mínimo de 15 pedido no enunciado. A coleta
+continua aberta e a planilha recalcula sozinha quando novas respostas são coladas. Os números abaixo são
+**parciais** e servem como indício, não como conclusão estatística.
+
+- **Público:** 2 proprietários e 1 barbeiro, de Santo André (2) e São Paulo (1). Funcionam de 1 a 10 anos,
+  com 1 ou 2 profissionais e de 6 a 20 atendimentos por dia.
+- **Planilha tabulada:** [`docs/pesquisa/pesquisa-de-campo-cuthub.xlsx`](docs/pesquisa/pesquisa-de-campo-cuthub.xlsx)
+  (contagens por fórmula, gráficos e respostas abertas). Dados brutos exportados do Google Forms em
+  [`docs/pesquisa/respostas-forms.csv`](docs/pesquisa/respostas-forms.csv).
+
+![Gráficos da pesquisa de campo](docs/pesquisa/graficos-pesquisa.png)
+
+### O que as respostas indicam
+| Achado | Respostas | Como o app responde |
+|---|---|---|
+| O agendamento passa pelo **WhatsApp** | 3 de 3 | Cliente agenda sozinho, vendo só horários livres |
+| Já houve **dois clientes no mesmo horário** (às vezes ou raramente) | 3 de 3 | O banco barra sobreposição de horário |
+| Faltas e cancelamentos são **lembrados, mas não registrados** | 3 de 3 | Agenda com status de cada atendimento |
+| Do cliente guardam **só nome e telefone** | 3 de 3 | Histórico e "Repetir" no app |
+| Agendar leva **de 2 a 10 minutos** de conversa | 3 de 3 | Agendamento em 4 toques |
+| **Agendamento online** e **controle de faltas** como funcionalidades mais úteis | 3 de 3 cada | Foco do app do cliente |
+| Nota para "clientes agendarem sozinhos pela internet" | **5 de 5** nas 3 respostas | — |
+| Não usam sistema de gestão | 2 de 3 | O único que usa (AppBarber) acha trabalhoso operar sozinho |
+
+O maior problema citado de forma aberta foi o próprio agendamento (2 de 3 respostas na pergunta 35),
+o que sustenta a escolha do tema: um app em que o cliente agenda sozinho, sem troca de mensagens.
