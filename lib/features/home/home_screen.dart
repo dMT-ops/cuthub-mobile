@@ -6,6 +6,7 @@ import '../agendamento/meus_agendamentos_screen.dart';
 import '../auth/auth_repository.dart';
 import '../catalogo/barbearias_screen.dart';
 import '../catalogo/catalogo_repository.dart';
+import '../inicio/inicio_screen.dart';
 
 /// Casca do app depois do login: carrega o perfil e mostra as abas.
 ///
@@ -81,21 +82,39 @@ class _HomeScreenState extends State<HomeScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(_aba == 0 ? 'Olá, ${perfil.nome.split(' ').first}' : 'Meus agendamentos'),
+            title: _aba == 0
+                ? const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.content_cut, color: CutHubCores.dourado, size: 22),
+                      SizedBox(width: 8),
+                      Text('CutHub', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+                    ],
+                  )
+                : Text(_aba == 1 ? 'Barbearias' : 'Meus agendamentos',
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
             actions: [
               IconButton(tooltip: 'Sair', icon: const Icon(Icons.logout), onPressed: widget.auth.sair),
             ],
           ),
           // Sem IndexedStack de propósito: ao voltar para a aba, a lista recarrega.
-          body: _aba == 0
-              ? BarbeariasScreen(catalogo: widget.catalogo)
-              : MeusAgendamentosScreen(agendamentos: widget.agendamentos),
+          body: switch (_aba) {
+            0 => InicioScreen(
+                nome: perfil.nome,
+                catalogo: widget.catalogo,
+                agendamentos: widget.agendamentos,
+                irParaAba: (i) => setState(() => _aba = i),
+              ),
+            1 => BarbeariasScreen(catalogo: widget.catalogo),
+            _ => MeusAgendamentosScreen(agendamentos: widget.agendamentos),
+          },
           bottomNavigationBar: NavigationBar(
             selectedIndex: _aba,
             onDestinationSelected: (i) => setState(() => _aba = i),
             destinations: const [
-              NavigationDestination(icon: Icon(Icons.storefront_outlined), label: 'Barbearias'),
-              NavigationDestination(icon: Icon(Icons.event_note_outlined), label: 'Agendamentos'),
+              NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Início'),
+              NavigationDestination(icon: Icon(Icons.storefront_outlined), selectedIcon: Icon(Icons.storefront), label: 'Barbearias'),
+              NavigationDestination(icon: Icon(Icons.event_note_outlined), selectedIcon: Icon(Icons.event_note), label: 'Agendamentos'),
             ],
           ),
         );

@@ -39,7 +39,7 @@ class _BarbeariaScreenState extends State<BarbeariaScreen> {
                 titulo: 'Barbearia indisponível',
                 texto: 'Ela não está mais no catálogo.',
               ),
-            _ => _Conteudo(vitrine),
+            _ => LarguraMaxima(child: _Conteudo(vitrine)),
           },
           bottomNavigationBar: vitrine == null
               ? null

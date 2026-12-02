@@ -52,7 +52,8 @@ class _MeusAgendamentosScreenState extends State<MeusAgendamentosScreen> {
 
         return RefreshIndicator(
           onRefresh: _recarregar,
-          child: ListView(
+          child: LarguraMaxima(
+            child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               _Secao('Próximos', proximos.length),
@@ -72,6 +73,7 @@ class _MeusAgendamentosScreenState extends State<MeusAgendamentosScreen> {
                   aoRepetir: () => context.push('/barbearia/${a.barbeariaId}/agendar?profissional=${a.profissionalId}'),
                 ),
             ],
+            ),
           ),
         );
       },
@@ -99,14 +101,6 @@ class _CartaoAgendamento extends StatelessWidget {
   final MeuAgendamento a;
   final VoidCallback? aoRepetir;
 
-  Color get _cor => switch (a.status) {
-        'confirmado' => const Color(0xFF5B9BFF),
-        'em_atendimento' => const Color(0xFFFF9F43),
-        'concluido' => const Color(0xFF4CD08A),
-        'cancelado' || 'faltou' => CutHubCores.erro,
-        _ => CutHubCores.dourado,
-      };
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -118,15 +112,7 @@ class _CartaoAgendamento extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: Text(a.barbeariaNome, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: _cor.withValues(alpha: 0.15),
-                    border: Border.all(color: _cor),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(a.rotuloStatus, style: TextStyle(color: _cor, fontSize: 12, fontWeight: FontWeight.w700)),
-                ),
+                SeloDeStatus(a),
               ],
             ),
             const SizedBox(height: 6),
@@ -140,6 +126,35 @@ class _CartaoAgendamento extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Selo colorido do status, usado na lista e na tela Início.
+class SeloDeStatus extends StatelessWidget {
+  const SeloDeStatus(this.agendamento, {super.key});
+
+  final MeuAgendamento agendamento;
+
+  Color get _cor => switch (agendamento.status) {
+        'confirmado' => const Color(0xFF5B9BFF),
+        'em_atendimento' => const Color(0xFFFF9F43),
+        'concluido' => const Color(0xFF4CD08A),
+        'cancelado' || 'faltou' => CutHubCores.erro,
+        _ => CutHubCores.dourado,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: _cor.withValues(alpha: 0.15),
+        border: Border.all(color: _cor.withValues(alpha: 0.6)),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(agendamento.rotuloStatus,
+          style: TextStyle(color: _cor, fontSize: 12, fontWeight: FontWeight.w700)),
     );
   }
 }

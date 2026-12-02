@@ -55,7 +55,8 @@ class _BarbeariasScreenState extends State<BarbeariasScreen> {
         final lista = _filtrar(todas);
         return RefreshIndicator(
           onRefresh: _recarregar,
-          child: ListView(
+          child: LarguraMaxima(
+            child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               TextField(
@@ -101,6 +102,7 @@ class _BarbeariasScreenState extends State<BarbeariasScreen> {
                 const SizedBox(height: 10),
               ],
             ],
+            ),
           ),
         );
       },

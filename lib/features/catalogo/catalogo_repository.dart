@@ -74,6 +74,34 @@ class Profissional {
       );
 }
 
+/// Linha da view `promocao_publica` (já filtrada por vigência e barbearia ativa).
+class Promocao {
+  const Promocao({
+    required this.id,
+    required this.barbeariaId,
+    required this.titulo,
+    this.descricao,
+    this.descontoPercentual,
+    this.dataFim,
+  });
+
+  final String id;
+  final String barbeariaId;
+  final String titulo;
+  final String? descricao;
+  final double? descontoPercentual;
+  final DateTime? dataFim;
+
+  factory Promocao.fromMap(Map<String, dynamic> m) => Promocao(
+        id: m['id'] as String,
+        barbeariaId: m['barbearia_id'] as String,
+        titulo: (m['titulo'] as String?) ?? 'Oferta',
+        descricao: m['descricao'] as String?,
+        descontoPercentual: m['desconto_percentual'] == null ? null : _numero(m['desconto_percentual']),
+        dataFim: m['data_fim'] == null ? null : DateTime.tryParse('${m['data_fim']}'),
+      );
+}
+
 /// Tudo que a tela da barbearia precisa, carregado de uma vez.
 class VitrineDaBarbearia {
   const VitrineDaBarbearia(this.barbearia, this.servicos, this.profissionais);
@@ -97,6 +125,16 @@ class CatalogoRepository {
         .order('perfil_completude', ascending: false)
         .order('nome', ascending: true);
     return linhas.map(Barbearia.fromMap).toList();
+  }
+
+  /// Ofertas vigentes, as que acabam primeiro na frente.
+  Future<List<Promocao>> listarPromocoes({int limite = 6}) async {
+    final linhas = await _client
+        .from('promocao_publica')
+        .select()
+        .order('data_fim', ascending: true)
+        .limit(limite);
+    return linhas.map(Promocao.fromMap).toList();
   }
 
   /// `null` quando a barbearia não existe ou saiu do catálogo.

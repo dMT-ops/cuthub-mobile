@@ -76,3 +76,39 @@ class Cartao extends StatelessWidget {
     );
   }
 }
+
+/// Limita a largura do conteúdo em telas grandes (tablet, navegador) e centraliza.
+/// No celular não muda nada.
+class LarguraMaxima extends StatelessWidget {
+  const LarguraMaxima({super.key, required this.child, this.largura = 760});
+
+  final Widget child;
+  final double largura;
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(constraints: BoxConstraints(maxWidth: largura), child: child),
+      );
+}
+
+/// Rótulo pequeno de seção, como "Próximo agendamento" no site.
+class RotuloDeSecao extends StatelessWidget {
+  const RotuloDeSecao(this.texto, {super.key});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Text(
+          texto.toUpperCase(),
+          style: const TextStyle(
+            color: CutHubCores.textoSuave,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
+          ),
+        ),
+      );
+}

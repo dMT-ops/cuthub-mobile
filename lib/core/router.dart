@@ -55,7 +55,11 @@ GoRouter criarRouter(
           auth: auth,
           catalogo: catalogo,
           agendamentos: agendamentos,
-          abaInicial: state.uri.queryParameters['aba'] == 'agendamentos' ? 1 : 0,
+          abaInicial: switch (state.uri.queryParameters['aba']) {
+            'agendamentos' => 2,
+            'barbearias' => 1,
+            _ => 0,
+          },
         ),
       ),
       GoRoute(
