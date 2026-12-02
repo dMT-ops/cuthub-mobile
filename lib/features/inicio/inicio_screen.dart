@@ -202,8 +202,12 @@ class _FaixaDeAbertura extends StatelessWidget {
                         style: TextStyle(color: CutHubCores.textoSuaveNaTinta, fontSize: 15, height: 1.4),
                       ),
                     ),
-                    SizedBox(height: 22),
-                    botao,
+                    // Como no site (`md:hidden`): em tela larga a ação já está na barra
+                    // do topo (veja `home_screen.dart`, mesmo limite de 760).
+                    if (MediaQuery.sizeOf(context).width < 760) ...[
+                      SizedBox(height: 22),
+                      botao,
+                    ],
                   ],
                 ),
               ),
