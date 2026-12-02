@@ -1,0 +1,29 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+
+# Android
+android/.gradle/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# Credenciais: nunca versionar
+env.json
+env.local.json
+.env
+.env.*
+
+configurar-log.txt
+validar-log.txt
+rodar-log.txt
+supabase-*.txt
