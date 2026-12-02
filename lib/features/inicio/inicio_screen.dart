@@ -7,12 +7,15 @@ import '../../core/theme.dart';
 import '../agendamento/agendamento_repository.dart';
 import '../agendamento/meus_agendamentos_screen.dart';
 import '../catalogo/catalogo_repository.dart';
+import '../conta/conta_repository.dart';
+import '../conta/ofertas_screen.dart';
 
 /// Tudo que a tela Início mostra, carregado em paralelo.
 class _ResumoDoCliente {
-  const _ResumoDoCliente(this.proximo, this.promocoes, this.barbearias);
+  const _ResumoDoCliente(this.proximo, this.promocoes, this.barbearias, this.favoritos);
 
   final MeuAgendamento? proximo;
+  final int favoritos;
   final List<Promocao> promocoes;
   final Map<String, Barbearia> barbearias;
 }
@@ -26,14 +29,16 @@ class InicioScreen extends StatefulWidget {
     required this.nome,
     required this.catalogo,
     required this.agendamentos,
+    required this.conta,
     required this.irParaAba,
   });
 
   final String nome;
   final CatalogoRepository catalogo;
   final AgendamentoRepository agendamentos;
+  final ContaRepository conta;
 
-  /// 1 = Barbearias, 2 = Agendamentos.
+  /// Índice da aba na casca: 1 = Agenda, 2 = Favoritos, 3 = Ofertas, 4 = Explorar.
   final void Function(int aba) irParaAba;
 
   @override
@@ -50,6 +55,7 @@ class _InicioScreenState extends State<InicioScreen> {
       // Ofertas e catálogo são enfeite: se falharem, a tela continua de pé.
       widget.catalogo.listarPromocoes().catchError((_) => <Promocao>[]),
       widget.catalogo.listarBarbearias().catchError((_) => <Barbearia>[]),
+      widget.conta.barbeariasFavoritas().catchError((_) => <String, String>{}),
     ]);
 
     final proximos = (r[0] as List<MeuAgendamento>).where((a) => a.ehProximo(agora)).toList()
@@ -59,6 +65,7 @@ class _InicioScreenState extends State<InicioScreen> {
       proximos.isEmpty ? null : proximos.first,
       r[1] as List<Promocao>,
       {for (final b in r[2] as List<Barbearia>) b.id: b},
+      (r[3] as Map<String, String>).length,
     );
   }
 
@@ -81,39 +88,39 @@ class _InicioScreenState extends State<InicioScreen> {
             final resumo = snap.data;
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 28),
               children: [
                 _FaixaDeAbertura(
                   nome: widget.nome,
                   temHorario: resumo?.proximo != null,
-                  aoAgendar: () => widget.irParaAba(1),
+                  aoAgendar: () => widget.irParaAba(4),
                 ),
-                const SizedBox(height: 28),
-                const RotuloDeSecao('Próximo agendamento'),
+                SizedBox(height: 28),
+                RotuloDeSecao('Próximo agendamento'),
                 if (carregando)
-                  const _Esqueleto(altura: 118)
+                  _Esqueleto(altura: 118)
                 else if (snap.hasError)
                   Cartao(
                     child: Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text('Não foi possível carregar seus agendamentos.',
                               style: TextStyle(color: CutHubCores.erro)),
                         ),
-                        TextButton(onPressed: _recarregar, child: const Text('Tentar de novo')),
+                        TextButton(onPressed: _recarregar, child: Text('Tentar de novo')),
                       ],
                     ),
                   )
                 else if (resumo!.proximo == null)
-                  _SemAgendamento(aoAgendar: () => widget.irParaAba(1))
+                  _SemAgendamento(aoAgendar: () => widget.irParaAba(4))
                 else
                   _CartaoProximo(resumo.proximo!),
-                const SizedBox(height: 28),
-                const RotuloDeSecao('Atalhos'),
-                _Atalhos(irParaAba: widget.irParaAba),
+                SizedBox(height: 28),
+                RotuloDeSecao('Atalhos'),
+                _Atalhos(irParaAba: widget.irParaAba, favoritos: resumo?.favoritos ?? 0),
                 if (resumo != null && resumo.promocoes.isNotEmpty) ...[
-                  const SizedBox(height: 28),
-                  const RotuloDeSecao('Ofertas nas barbearias'),
+                  SizedBox(height: 28),
+                  RotuloDeSecao('Ofertas nas barbearias'),
                   _Ofertas(resumo.promocoes, resumo.barbearias),
                 ],
               ],
@@ -143,8 +150,8 @@ class _FaixaDeAbertura extends StatelessWidget {
         final botao = FilledButton.icon(
           onPressed: aoAgendar,
           style: FilledButton.styleFrom(minimumSize: Size(largo ? 0 : double.infinity, 50)),
-          icon: const Icon(Icons.add),
-          label: const Text('NOVO AGENDAMENTO'),
+          icon: Icon(Icons.add),
+          label: Text('NOVO AGENDAMENTO'),
         );
 
         return Container(
@@ -152,10 +159,10 @@ class _FaixaDeAbertura extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: CutHubCores.dourado.withValues(alpha: 0.28)),
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF221A06), Color(0xFF121212), Color(0xFF0D0D0D)],
+              colors: [Color(0xFF221A06), Color(0xFF121212), CutHubCores.tinta],
               stops: [0, 0.55, 1],
             ),
           ),
@@ -178,23 +185,24 @@ class _FaixaDeAbertura extends StatelessWidget {
                     Text(
                       primeiroNome.isEmpty ? 'Olá' : 'Olá, $primeiroNome',
                       style: TextStyle(
+                        color: CutHubCores.textoNaTinta,
                         fontSize: largo ? 40 : 32,
                         fontWeight: FontWeight.w900,
                         height: 1.05,
                         letterSpacing: -0.8,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
                     ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
+                      constraints: BoxConstraints(maxWidth: 420),
                       child: Text(
                         temHorario
                             ? 'Você já tem horário marcado. Quer garantir o próximo?'
                             : 'Escolha a barbearia, o profissional e o horário. Leva menos de um minuto.',
-                        style: const TextStyle(color: CutHubCores.textoSuave, fontSize: 15, height: 1.4),
+                        style: TextStyle(color: CutHubCores.textoSuaveNaTinta, fontSize: 15, height: 1.4),
                       ),
                     ),
-                    const SizedBox(height: 22),
+                    SizedBox(height: 22),
                     botao,
                   ],
                 ),
@@ -227,7 +235,7 @@ class _CartaoProximo extends StatelessWidget {
               // Bloco de data, para ler de relance.
               Container(
                 width: 60,
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   color: CutHubCores.dourado.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(12),
@@ -235,35 +243,35 @@ class _CartaoProximo extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(Formato.diaCurto(a.inicio).toUpperCase(),
-                        style: const TextStyle(color: CutHubCores.dourado, fontSize: 11, fontWeight: FontWeight.w800)),
-                    Text('${a.inicio.day}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
+                        style: TextStyle(color: CutHubCores.dourado, fontSize: 11, fontWeight: FontWeight.w800)),
+                    Text('${a.inicio.day}', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
                   ],
                 ),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('$quando · ${Formato.hora(a.inicio)}',
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    Text(Formato.dataHoraLonga(a.inicio), style: const TextStyle(color: CutHubCores.textoSuave)),
-                    const SizedBox(height: 2),
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                    SizedBox(height: 4),
+                    Text(Formato.dataHoraLonga(a.inicio), style: TextStyle(color: CutHubCores.textoSuave)),
+                    SizedBox(height: 2),
                     Text('${a.barbeariaNome} · com ${a.profissionalNome}',
-                        style: const TextStyle(color: CutHubCores.textoSuave)),
+                        style: TextStyle(color: CutHubCores.textoSuave)),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               SeloDeStatus(a),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           OutlinedButton.icon(
             onPressed: () => context.push('/barbearia/${a.barbeariaId}'),
-            icon: const Icon(Icons.storefront_outlined, size: 18),
-            label: const Text('Ver a barbearia'),
+            icon: Icon(Icons.storefront_outlined, size: 18),
+            label: Text('Ver a barbearia'),
           ),
         ],
       ),
@@ -284,13 +292,13 @@ class _SemAgendamento extends StatelessWidget {
         border: Border.all(color: CutHubCores.borda),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           children: [
-            const Text('Você não tem nenhum atendimento marcado.',
+            Text('Você não tem nenhum atendimento marcado.',
                 textAlign: TextAlign.center, style: TextStyle(color: CutHubCores.textoSuave)),
-            const SizedBox(height: 14),
-            OutlinedButton(onPressed: aoAgendar, child: const Text('Encontrar uma barbearia')),
+            SizedBox(height: 14),
+            OutlinedButton(onPressed: aoAgendar, child: Text('Encontrar uma barbearia')),
           ],
         ),
       ),
@@ -299,18 +307,20 @@ class _SemAgendamento extends StatelessWidget {
 }
 
 class _Atalhos extends StatelessWidget {
-  const _Atalhos({required this.irParaAba});
+  const _Atalhos({required this.irParaAba, required this.favoritos});
 
   final void Function(int aba) irParaAba;
+  final int favoritos;
 
   @override
   Widget build(BuildContext context) {
     final itens = [
-      (Icons.event_note_outlined, 'Meus agendamentos', () => irParaAba(2)),
-      (Icons.storefront_outlined, 'Explorar barbearias', () => irParaAba(1)),
+      (Icons.event_note_outlined, 'Meus agendamentos', () => irParaAba(1), 0),
+      (Icons.favorite_border, 'Meus favoritos', () => irParaAba(2), favoritos),
+      (Icons.storefront_outlined, 'Explorar barbearias', () => irParaAba(4), 0),
     ];
 
-    Widget atalho((IconData, String, VoidCallback) item) => Cartao(
+    Widget atalho((IconData, String, VoidCallback, int) item) => Cartao(
           aoTocar: item.$3,
           child: Row(
             children: [
@@ -323,20 +333,30 @@ class _Atalhos extends StatelessWidget {
                 ),
                 child: Icon(item.$1, color: CutHubCores.dourado, size: 22),
               ),
-              const SizedBox(width: 12),
-              Expanded(child: Text(item.$2, style: const TextStyle(fontWeight: FontWeight.w600))),
-              const Icon(Icons.chevron_right, color: CutHubCores.textoSuave),
+              SizedBox(width: 12),
+              Expanded(child: Text(item.$2, style: TextStyle(fontWeight: FontWeight.w600))),
+              if (item.$4 > 0)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: CutHubCores.borda),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text('${item.$4}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                )
+              else
+                Icon(Icons.chevron_right, color: CutHubCores.textoSuave),
             ],
           ),
         );
 
     // Lado a lado em tela larga, empilhados no celular.
     return LayoutBuilder(
-      builder: (context, c) => c.maxWidth >= 560
+      builder: (context, c) => c.maxWidth >= 640
           ? Row(
               children: [
                 for (var i = 0; i < itens.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 12),
+                  if (i > 0) SizedBox(width: 12),
                   Expanded(child: atalho(itens[i])),
                 ],
               ],
@@ -344,7 +364,7 @@ class _Atalhos extends StatelessWidget {
           : Column(
               children: [
                 for (var i = 0; i < itens.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
+                  if (i > 0) SizedBox(height: 10),
                   atalho(itens[i]),
                 ],
               ],
@@ -362,51 +382,15 @@ class _Ofertas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 150,
+      height: 156,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: promocoes.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (_, i) {
-          final p = promocoes[i];
-          final barbearia = barbearias[p.barbeariaId];
-          final fim = p.dataFim == null ? null : Horario.paraParede(p.dataFim!);
-          return SizedBox(
-            width: 250,
-            child: Cartao(
-              aoTocar: () => context.push('/barbearia/${p.barbeariaId}'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (p.descontoPercentual != null && p.descontoPercentual! > 0)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: CutHubCores.dourado,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text('-${p.descontoPercentual!.round()}%',
-                          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 12)),
-                    ),
-                  const SizedBox(height: 8),
-                  Text(p.titulo,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                  const Spacer(),
-                  if (barbearia != null)
-                    Text(barbearia.nome,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: CutHubCores.textoSuave, fontSize: 12)),
-                  if (fim != null)
-                    Text('Até ${Formato.diaMes(fim)}',
-                        style: const TextStyle(color: CutHubCores.textoSuave, fontSize: 12)),
-                ],
-              ),
-            ),
-          );
-        },
+        separatorBuilder: (_, _) => SizedBox(width: 12),
+        itemBuilder: (_, i) => SizedBox(
+          width: 260,
+          child: CartaoDeOferta(promocoes[i], barbearias[promocoes[i].barbeariaId], compacto: true),
+        ),
       ),
     );
   }

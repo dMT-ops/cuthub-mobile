@@ -10,6 +10,7 @@ import '../features/auth/cadastro_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/catalogo/barbearia_screen.dart';
 import '../features/catalogo/catalogo_repository.dart';
+import '../features/conta/conta_repository.dart';
 import '../features/home/home_screen.dart';
 
 /// Faz o GoRouter reavaliar o `redirect` a cada mudança de sessão
@@ -32,6 +33,7 @@ GoRouter criarRouter(
   AuthRepository auth,
   CatalogoRepository catalogo,
   AgendamentoRepository agendamentos,
+  ContaRepository conta,
 ) {
   return GoRouter(
     initialLocation: '/',
@@ -55,16 +57,18 @@ GoRouter criarRouter(
           auth: auth,
           catalogo: catalogo,
           agendamentos: agendamentos,
+          conta: conta,
           abaInicial: switch (state.uri.queryParameters['aba']) {
-            'agendamentos' => 2,
-            'barbearias' => 1,
-            _ => 0,
+            'agendamentos' => 1,
+            'barbearias' => 4,
+            _ => null,
           },
         ),
       ),
       GoRoute(
         path: '/barbearia/:id',
-        builder: (_, state) => BarbeariaScreen(catalogo: catalogo, barbeariaId: state.pathParameters['id']!),
+        builder: (_, state) =>
+            BarbeariaScreen(catalogo: catalogo, conta: conta, barbeariaId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/barbearia/:id/agendar',

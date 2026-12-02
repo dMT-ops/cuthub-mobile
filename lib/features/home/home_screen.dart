@@ -6,24 +6,33 @@ import '../agendamento/meus_agendamentos_screen.dart';
 import '../auth/auth_repository.dart';
 import '../catalogo/barbearias_screen.dart';
 import '../catalogo/catalogo_repository.dart';
+import '../conta/conta_repository.dart';
+import '../conta/favoritos_screen.dart';
+import '../conta/notificacoes_sheet.dart';
+import '../conta/ofertas_screen.dart';
 import '../inicio/inicio_screen.dart';
 
 /// Casca do app depois do login: carrega o perfil e mostra as abas.
 ///
-/// Abas: catálogo de barbearias e agendamentos do cliente.
+/// Abas iguais às da área do cliente no site: Início, Agenda, Favoritos,
+/// Ofertas e Explorar. No topo: nome, sino de notificações, tema e sair.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.auth,
     required this.catalogo,
     required this.agendamentos,
-    this.abaInicial = 0,
+    required this.conta,
+    this.abaInicial,
   });
 
   final AuthRepository auth;
   final CatalogoRepository catalogo;
   final AgendamentoRepository agendamentos;
-  final int abaInicial;
+  final ContaRepository conta;
+
+  /// `null` = volta para a última aba usada (ex.: depois de trocar o tema).
+  final int? abaInicial;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -31,9 +40,44 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late Future<Perfil?> _perfil = widget.auth.obterPerfil();
-  late int _aba = widget.abaInicial;
+  /// Sobrevive à troca de tema, que recria as telas.
+  static int _ultimaAba = 0;
+
+  late int _aba = widget.abaInicial ?? _ultimaAba;
+  int _naoLidas = 0;
+
+  static const _abas = [
+    (Icons.home_outlined, Icons.home, 'Início'),
+    (Icons.calendar_month_outlined, Icons.calendar_month, 'Agenda'),
+    (Icons.favorite_border, Icons.favorite, 'Favoritos'),
+    (Icons.percent, Icons.percent, 'Ofertas'),
+    (Icons.storefront_outlined, Icons.storefront, 'Explorar'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _ultimaAba = _aba;
+    _contarNaoLidas();
+  }
 
   void _recarregar() => setState(() => _perfil = widget.auth.obterPerfil());
+
+  void _irPara(int aba) => setState(() => _aba = _ultimaAba = aba);
+
+  Future<void> _contarNaoLidas() async {
+    try {
+      final n = await widget.conta.naoLidas();
+      if (mounted) setState(() => _naoLidas = n);
+    } catch (_) {
+      // O sino é secundário: sem contagem, o app segue normal.
+    }
+  }
+
+  Future<void> _abrirNotificacoes() async {
+    await mostrarNotificacoes(context, widget.conta);
+    _contarNaoLidas();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
       future: _perfil,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+          return Scaffold(body: Center(child: CircularProgressIndicator()));
         }
         if (snap.hasError) {
           return _Aviso(
@@ -80,41 +124,84 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         }
 
+        final largura = MediaQuery.sizeOf(context).width;
+
         return Scaffold(
           appBar: AppBar(
-            title: _aba == 0
-                ? const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.content_cut, color: CutHubCores.dourado, size: 22),
-                      SizedBox(width: 8),
-                      Text('CutHub', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.5)),
-                    ],
-                  )
-                : Text(_aba == 1 ? 'Barbearias' : 'Meus agendamentos',
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+            titleSpacing: 16,
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.content_cut, color: CutHubCores.dourado, size: 22),
+                SizedBox(width: 8),
+                Text(_aba == 0 ? 'CutHub' : _abas[_aba].$3,
+                    style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 0.3)),
+              ],
+            ),
             actions: [
-              IconButton(tooltip: 'Sair', icon: const Icon(Icons.logout), onPressed: widget.auth.sair),
+              if (largura >= 520)
+                Padding(
+                  padding: EdgeInsets.only(right: 4),
+                  child: Center(
+                    child: Text(perfil.nome, style: TextStyle(color: CutHubCores.textoSuave)),
+                  ),
+                ),
+              IconButton(
+                tooltip: 'Notificações',
+                onPressed: _abrirNotificacoes,
+                icon: Badge(
+                  isLabelVisible: _naoLidas > 0,
+                  label: Text(_naoLidas > 9 ? '9+' : '$_naoLidas'),
+                  backgroundColor: CutHubCores.erro,
+                  child: Icon(Icons.notifications_none),
+                ),
+              ),
+              IconButton(
+                tooltip: modoClaro.value ? 'Tema escuro' : 'Tema claro',
+                icon: Icon(modoClaro.value ? Icons.dark_mode_outlined : Icons.light_mode_outlined),
+                onPressed: () => modoClaro.value = !modoClaro.value,
+              ),
+              IconButton(tooltip: 'Sair', icon: Icon(Icons.logout), onPressed: widget.auth.sair),
+              // Em tela larga a ação principal sobe para a barra, como no site.
+              if (largura >= 760)
+                Padding(
+                  padding: EdgeInsets.only(left: 8, right: 12),
+                  child: FilledButton.icon(
+                    style: FilledButton.styleFrom(minimumSize: Size(0, 40)),
+                    onPressed: () => _irPara(4),
+                    icon: Icon(Icons.add, size: 20),
+                    label: Text('Novo agendamento'),
+                  ),
+                )
+              else
+                SizedBox(width: 4),
             ],
           ),
-          // Sem IndexedStack de propósito: ao voltar para a aba, a lista recarrega.
+          // Sem IndexedStack de propósito: ao voltar para a aba, os dados recarregam.
           body: switch (_aba) {
             0 => InicioScreen(
                 nome: perfil.nome,
                 catalogo: widget.catalogo,
                 agendamentos: widget.agendamentos,
-                irParaAba: (i) => setState(() => _aba = i),
+                conta: widget.conta,
+                irParaAba: _irPara,
               ),
-            1 => BarbeariasScreen(catalogo: widget.catalogo),
-            _ => MeusAgendamentosScreen(agendamentos: widget.agendamentos),
+            1 => MeusAgendamentosScreen(agendamentos: widget.agendamentos),
+            2 => FavoritosScreen(
+                catalogo: widget.catalogo,
+                conta: widget.conta,
+                irParaExplorar: () => _irPara(4),
+              ),
+            3 => OfertasScreen(catalogo: widget.catalogo),
+            _ => BarbeariasScreen(catalogo: widget.catalogo),
           },
           bottomNavigationBar: NavigationBar(
             selectedIndex: _aba,
-            onDestinationSelected: (i) => setState(() => _aba = i),
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Início'),
-              NavigationDestination(icon: Icon(Icons.storefront_outlined), selectedIcon: Icon(Icons.storefront), label: 'Barbearias'),
-              NavigationDestination(icon: Icon(Icons.event_note_outlined), selectedIcon: Icon(Icons.event_note), label: 'Agendamentos'),
+            onDestinationSelected: _irPara,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            destinations: [
+              for (final (icone, iconeAtivo, rotulo) in _abas)
+                NavigationDestination(icon: Icon(icone), selectedIcon: Icon(iconeAtivo), label: rotulo),
             ],
           ),
         );
@@ -146,21 +233,21 @@ class _Aviso extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(icone, size: 48, color: CutHubCores.dourado),
-                const SizedBox(height: 16),
+                SizedBox(height: 16),
                 Text(titulo, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
-                const SizedBox(height: 8),
-                Text(texto, textAlign: TextAlign.center, style: const TextStyle(color: CutHubCores.textoSuave)),
-                const SizedBox(height: 24),
+                SizedBox(height: 8),
+                Text(texto, textAlign: TextAlign.center, style: TextStyle(color: CutHubCores.textoSuave)),
+                SizedBox(height: 24),
                 if (acao != null) ...[
                   FilledButton(onPressed: aoAcionar, child: Text(acao!)),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                 ],
-                TextButton(onPressed: aoSair, child: const Text('Sair')),
+                TextButton(onPressed: aoSair, child: Text('Sair')),
               ],
             ),
           ),

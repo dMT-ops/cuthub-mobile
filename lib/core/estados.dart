@@ -7,7 +7,7 @@ class Carregando extends StatelessWidget {
   const Carregando({super.key});
 
   @override
-  Widget build(BuildContext context) => const Center(child: CircularProgressIndicator());
+  Widget build(BuildContext context) => Center(child: CircularProgressIndicator());
 }
 
 class EstadoDeAviso extends StatelessWidget {
@@ -30,19 +30,19 @@ class EstadoDeAviso extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icone, size: 44, color: CutHubCores.dourado),
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             Text(titulo, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
             if (texto != null) ...[
-              const SizedBox(height: 6),
-              Text(texto!, textAlign: TextAlign.center, style: const TextStyle(color: CutHubCores.textoSuave)),
+              SizedBox(height: 6),
+              Text(texto!, textAlign: TextAlign.center, style: TextStyle(color: CutHubCores.textoSuave)),
             ],
             if (acao != null && aoAcionar != null) ...[
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
               OutlinedButton(onPressed: aoAcionar, child: Text(acao!)),
             ],
           ],
@@ -71,7 +71,7 @@ class Cartao extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: aoTocar,
-        child: Padding(padding: const EdgeInsets.all(14), child: child),
+        child: Padding(padding: EdgeInsets.all(14), child: child),
       ),
     );
   }
@@ -100,10 +100,10 @@ class RotuloDeSecao extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: EdgeInsets.only(bottom: 10),
         child: Text(
           texto.toUpperCase(),
-          style: const TextStyle(
+          style: TextStyle(
             color: CutHubCores.textoSuave,
             fontSize: 12,
             fontWeight: FontWeight.w700,

@@ -140,14 +140,14 @@ class _AgendarScreenState extends State<AgendarScreen> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          icon: const Icon(Icons.check_circle, color: CutHubCores.dourado, size: 40),
-          title: const Text('Agendamento solicitado'),
+          icon: Icon(Icons.check_circle, color: CutHubCores.dourado, size: 40),
+          title: Text('Agendamento solicitado'),
           content: Text(
             '${Formato.dataHoraLonga(_horario!)} com ${_profissional!.nome}.\n'
             'A barbearia vai confirmar o seu horário.',
             textAlign: TextAlign.center,
           ),
-          actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('OK'))],
+          actions: [TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text('OK'))],
         ),
       );
       if (mounted) context.go('/?aba=agendamentos');
@@ -182,24 +182,24 @@ class _AgendarScreenState extends State<AgendarScreen> {
               bottom: v == null
                   ? null
                   : PreferredSize(
-                      preferredSize: const Size.fromHeight(34),
+                      preferredSize: Size.fromHeight(34),
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                        padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
                         child: Row(
                           children: [
                             Text('Passo ${_passo.index + 1} de 4 · ',
-                                style: const TextStyle(color: CutHubCores.textoSuave)),
-                            Text(titulos[_passo.index], style: const TextStyle(fontWeight: FontWeight.w700)),
+                                style: TextStyle(color: CutHubCores.textoSuave)),
+                            Text(titulos[_passo.index], style: TextStyle(fontWeight: FontWeight.w700)),
                           ],
                         ),
                       ),
                     ),
             ),
             body: switch (snap) {
-              _ when snap.connectionState != ConnectionState.done => const Carregando(),
+              _ when snap.connectionState != ConnectionState.done => Carregando(),
               _ when snap.hasError =>
                 EstadoDeAviso.erro(aoAcionar: () => setState(() => _vitrine = _carregar())),
-              _ when v == null => const EstadoDeAviso(
+              _ when v == null => EstadoDeAviso(
                   icone: Icons.store_mall_directory_outlined,
                   titulo: 'Barbearia indisponível',
                 ),
@@ -213,22 +213,22 @@ class _AgendarScreenState extends State<AgendarScreen> {
             bottomNavigationBar: v == null
                 ? null
                 : SafeArea(
-                    minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                    minimum: EdgeInsets.fromLTRB(16, 8, 16, 12),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (_servicoIds.isNotEmpty)
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
+                            padding: EdgeInsets.only(bottom: 8),
                             child: Text(
                               '${_servicoIds.length} serviço(s) · ${Formato.duracao(_duracao(v))} · ${Formato.moeda(_total(v))}',
-                              style: const TextStyle(color: CutHubCores.textoSuave),
+                              style: TextStyle(color: CutHubCores.textoSuave),
                             ),
                           ),
                         FilledButton(
                           onPressed: _podeAvancar() ? () => _avancar(v) : null,
                           child: _enviando
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
                               : Text(_passo == _Passo.confirmar ? 'CONFIRMAR AGENDAMENTO' : 'CONTINUAR'),
                         ),
@@ -243,12 +243,12 @@ class _AgendarScreenState extends State<AgendarScreen> {
 
   Widget _passoServicos(VitrineDaBarbearia v) {
     if (v.servicos.isEmpty) {
-      return const EstadoDeAviso(icone: Icons.content_cut, titulo: 'Nenhum serviço disponível');
+      return EstadoDeAviso(icone: Icons.content_cut, titulo: 'Nenhum serviço disponível');
     }
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       itemCount: v.servicos.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => SizedBox(height: 8),
       itemBuilder: (_, i) {
         final s = v.servicos[i];
         final marcado = _servicoIds.contains(s.id);
@@ -259,17 +259,17 @@ class _AgendarScreenState extends State<AgendarScreen> {
             children: [
               Icon(marcado ? Icons.check_box : Icons.check_box_outline_blank,
                   color: marcado ? CutHubCores.dourado : CutHubCores.textoSuave),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(s.nome, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    Text(Formato.duracao(s.duracaoMinutos), style: const TextStyle(color: CutHubCores.textoSuave)),
+                    Text(s.nome, style: TextStyle(fontWeight: FontWeight.w700)),
+                    Text(Formato.duracao(s.duracaoMinutos), style: TextStyle(color: CutHubCores.textoSuave)),
                   ],
                 ),
               ),
-              Text(Formato.moeda(s.preco), style: const TextStyle(color: CutHubCores.dourado, fontWeight: FontWeight.w800)),
+              Text(Formato.moeda(s.preco), style: TextStyle(color: CutHubCores.dourado, fontWeight: FontWeight.w800)),
             ],
           ),
         );
@@ -279,12 +279,12 @@ class _AgendarScreenState extends State<AgendarScreen> {
 
   Widget _passoProfissional(VitrineDaBarbearia v) {
     if (v.profissionais.isEmpty) {
-      return const EstadoDeAviso(icone: Icons.person_off_outlined, titulo: 'Nenhum profissional disponível');
+      return EstadoDeAviso(icone: Icons.person_off_outlined, titulo: 'Nenhum profissional disponível');
     }
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       itemCount: v.profissionais.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => SizedBox(height: 8),
       itemBuilder: (_, i) {
         final p = v.profissionais[i];
         final marcado = _profissional?.id == p.id;
@@ -293,19 +293,19 @@ class _AgendarScreenState extends State<AgendarScreen> {
           aoTocar: () => setState(() => _profissional = p),
           child: Row(
             children: [
-              const CircleAvatar(backgroundColor: CutHubCores.borda, child: Icon(Icons.person, color: CutHubCores.dourado)),
-              const SizedBox(width: 12),
+              CircleAvatar(backgroundColor: CutHubCores.borda, child: Icon(Icons.person, color: CutHubCores.dourado)),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(p.nome, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Text(p.nome, style: TextStyle(fontWeight: FontWeight.w700)),
                     if (p.especialidade != null)
-                      Text(p.especialidade!, style: const TextStyle(color: CutHubCores.textoSuave)),
+                      Text(p.especialidade!, style: TextStyle(color: CutHubCores.textoSuave)),
                   ],
                 ),
               ),
-              if (marcado) const Icon(Icons.check_circle, color: CutHubCores.dourado),
+              if (marcado) Icon(Icons.check_circle, color: CutHubCores.dourado),
             ],
           ),
         );
@@ -324,9 +324,9 @@ class _AgendarScreenState extends State<AgendarScreen> {
           height: 78,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 4),
             itemCount: dias.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            separatorBuilder: (_, _) => SizedBox(width: 8),
             itemBuilder: (_, i) {
               final d = dias[i];
               final marcado = Horario.mesmoDia(d, _dia);
@@ -344,7 +344,7 @@ class _AgendarScreenState extends State<AgendarScreen> {
                       Text(i == 0 ? 'Hoje' : Formato.diaCurto(d),
                           style: TextStyle(
                               fontSize: 12, color: marcado ? CutHubCores.dourado : CutHubCores.textoSuave)),
-                      Text('${d.day}', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                      Text('${d.day}', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                     ],
                   ),
                 ),
@@ -356,9 +356,9 @@ class _AgendarScreenState extends State<AgendarScreen> {
           child: FutureBuilder<List<DateTime>>(
             future: _horarios,
             builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) return const Carregando();
+              if (snap.connectionState != ConnectionState.done) return Carregando();
               if (snap.hasError) return EstadoDeAviso.erro(aoAcionar: () => _buscarHorarios(v));
-              final horarios = snap.data ?? const [];
+              final horarios = snap.data ?? [];
               if (horarios.isEmpty) {
                 return EstadoDeAviso(
                   icone: Icons.event_busy,
@@ -367,7 +367,7 @@ class _AgendarScreenState extends State<AgendarScreen> {
                 );
               }
               return SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(16),
                 child: Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -390,19 +390,19 @@ class _AgendarScreenState extends State<AgendarScreen> {
 
   Widget _passoConfirmar(VitrineDaBarbearia v) {
     Widget linha(IconData icone, String texto) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: EdgeInsets.only(bottom: 12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(icone, color: CutHubCores.dourado, size: 20),
-              const SizedBox(width: 10),
+              SizedBox(width: 10),
               Expanded(child: Text(texto)),
             ],
           ),
         );
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       children: [
         Cartao(
           child: Column(
@@ -416,14 +416,14 @@ class _AgendarScreenState extends State<AgendarScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16),
         TextField(
           controller: _observacoes,
           maxLines: 3,
           maxLength: 300,
-          decoration: const InputDecoration(labelText: 'Observações (opcional)', alignLabelWithHint: true),
+          decoration: InputDecoration(labelText: 'Observações (opcional)', alignLabelWithHint: true),
         ),
-        const Text(
+        Text(
           'O pagamento é feito na barbearia. O valor final pode variar conforme o atendimento.',
           style: TextStyle(color: CutHubCores.textoSuave, fontSize: 12),
         ),

@@ -8,7 +8,7 @@ class MarcaCutHub extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       children: [
         Icon(Icons.content_cut, color: CutHubCores.dourado, size: 44),
         SizedBox(height: 10),
@@ -33,17 +33,17 @@ class AlertaDeErro extends StatelessWidget {
       liveRegion: true,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0x1FFF6B5E),
+          color: Color(0x1FFF6B5E),
           border: Border.all(color: CutHubCores.erro),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
           children: [
-            const Icon(Icons.error_outline, color: CutHubCores.erro, size: 20),
-            const SizedBox(width: 8),
-            Expanded(child: Text(mensagem, style: const TextStyle(color: CutHubCores.erro))),
+            Icon(Icons.error_outline, color: CutHubCores.erro, size: 20),
+            SizedBox(width: 8),
+            Expanded(child: Text(mensagem, style: TextStyle(color: CutHubCores.erro))),
           ],
         ),
       ),

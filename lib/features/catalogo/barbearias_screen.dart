@@ -39,10 +39,10 @@ class _BarbeariasScreenState extends State<BarbeariasScreen> {
     return FutureBuilder<List<Barbearia>>(
       future: _barbearias,
       builder: (context, snap) {
-        if (snap.connectionState != ConnectionState.done) return const Carregando();
+        if (snap.connectionState != ConnectionState.done) return Carregando();
         if (snap.hasError) return EstadoDeAviso.erro(aoAcionar: _recarregar);
 
-        final todas = snap.data ?? const [];
+        final todas = snap.data ?? [];
         if (todas.isEmpty) {
           return EstadoDeAviso(
             icone: Icons.storefront_outlined,
@@ -57,18 +57,18 @@ class _BarbeariasScreenState extends State<BarbeariasScreen> {
           onRefresh: _recarregar,
           child: LarguraMaxima(
             child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               TextField(
                 onChanged: (v) => setState(() => _busca = v),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: 'Buscar por nome ou cidade',
                   prefixIcon: Icon(Icons.search),
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
               if (lista.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 32),
                   child: Text(
                     'Nenhuma barbearia encontrada para essa busca.',
@@ -82,24 +82,24 @@ class _BarbeariasScreenState extends State<BarbeariasScreen> {
                   child: Row(
                     children: [
                       LogoDaBarbearia(url: b.logoUrl, tamanho: 52),
-                      const SizedBox(width: 14),
+                      SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(b.nome, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                            Text(b.nome, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                             if (b.local.isNotEmpty) ...[
-                              const SizedBox(height: 4),
-                              Text(b.local, style: const TextStyle(color: CutHubCores.textoSuave)),
+                              SizedBox(height: 4),
+                              Text(b.local, style: TextStyle(color: CutHubCores.textoSuave)),
                             ],
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right, color: CutHubCores.textoSuave),
+                      Icon(Icons.chevron_right, color: CutHubCores.textoSuave),
                     ],
                   ),
                 ),
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
               ],
             ],
             ),

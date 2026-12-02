@@ -33,12 +33,12 @@ class _MeusAgendamentosScreenState extends State<MeusAgendamentosScreen> {
     return FutureBuilder<List<MeuAgendamento>>(
       future: _lista,
       builder: (context, snap) {
-        if (snap.connectionState != ConnectionState.done) return const Carregando();
+        if (snap.connectionState != ConnectionState.done) return Carregando();
         if (snap.hasError) return EstadoDeAviso.erro(aoAcionar: _recarregar);
 
-        final todos = snap.data ?? const [];
+        final todos = snap.data ?? [];
         if (todos.isEmpty) {
-          return const EstadoDeAviso(
+          return EstadoDeAviso(
             icone: Icons.event_note_outlined,
             titulo: 'Você ainda não tem agendamentos',
             texto: 'Escolha uma barbearia na aba Barbearias para agendar.',
@@ -54,19 +54,19 @@ class _MeusAgendamentosScreenState extends State<MeusAgendamentosScreen> {
           onRefresh: _recarregar,
           child: LarguraMaxima(
             child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
               _Secao('Próximos', proximos.length),
               if (proximos.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(bottom: 16),
                   child: Text('Nenhum agendamento futuro.', style: TextStyle(color: CutHubCores.textoSuave)),
                 ),
               for (final a in proximos) _CartaoAgendamento(a),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               _Secao('Anteriores', anteriores.length),
               if (anteriores.isEmpty)
-                const Text('Nada por aqui ainda.', style: TextStyle(color: CutHubCores.textoSuave)),
+                Text('Nada por aqui ainda.', style: TextStyle(color: CutHubCores.textoSuave)),
               for (final a in anteriores)
                 _CartaoAgendamento(
                   a,
@@ -89,7 +89,7 @@ class _Secao extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 10),
+        padding: EdgeInsets.only(top: 8, bottom: 10),
         child: Text('$titulo ($quantidade)',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
       );
@@ -104,24 +104,24 @@ class _CartaoAgendamento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.only(bottom: 10),
       child: Cartao(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Expanded(child: Text(a.barbeariaNome, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
+                Expanded(child: Text(a.barbeariaNome, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
                 SeloDeStatus(a),
               ],
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6),
             Text(Formato.dataHoraLonga(a.inicio)),
-            Text('com ${a.profissionalNome}', style: const TextStyle(color: CutHubCores.textoSuave)),
+            Text('com ${a.profissionalNome}', style: TextStyle(color: CutHubCores.textoSuave)),
             if (aoRepetir != null)
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton.icon(onPressed: aoRepetir, icon: const Icon(Icons.replay), label: const Text('Repetir')),
+                child: TextButton.icon(onPressed: aoRepetir, icon: Icon(Icons.replay), label: Text('Repetir')),
               ),
           ],
         ),
@@ -137,9 +137,9 @@ class SeloDeStatus extends StatelessWidget {
   final MeuAgendamento agendamento;
 
   Color get _cor => switch (agendamento.status) {
-        'confirmado' => const Color(0xFF5B9BFF),
-        'em_atendimento' => const Color(0xFFFF9F43),
-        'concluido' => const Color(0xFF4CD08A),
+        'confirmado' => Color(0xFF5B9BFF),
+        'em_atendimento' => Color(0xFFFF9F43),
+        'concluido' => Color(0xFF4CD08A),
         'cancelado' || 'faltou' => CutHubCores.erro,
         _ => CutHubCores.dourado,
       };
@@ -147,7 +147,7 @@ class SeloDeStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: _cor.withValues(alpha: 0.15),
         border: Border.all(color: _cor.withValues(alpha: 0.6)),
