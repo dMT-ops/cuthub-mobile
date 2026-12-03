@@ -127,6 +127,16 @@ class CatalogoRepository {
     return linhas.map(Barbearia.fromMap).toList();
   }
 
+  /// Nome de todos os serviços ativos do catálogo, por barbearia (para a busca do Explorar).
+  Future<Map<String, List<String>>> servicosPorBarbearia() async {
+    final linhas = await _client.from('servico_publico').select('barbearia_id, nome');
+    final mapa = <String, List<String>>{};
+    for (final l in linhas) {
+      mapa.putIfAbsent(l['barbearia_id'] as String, () => []).add((l['nome'] as String?) ?? '');
+    }
+    return mapa;
+  }
+
   /// Ofertas vigentes, as que acabam primeiro na frente.
   Future<List<Promocao>> listarPromocoes({int limite = 6}) async {
     final linhas = await _client

@@ -28,7 +28,7 @@ agenda sozinho; a barbearia recebe o pedido no painel web e confirma.
 | Agenda | Próximos e anteriores, com status; **Repetir** um atendimento | view `meus_agendamentos` |
 | Favoritos | Barbearias marcadas com o coração | tabela `favorito` (RLS: só as do próprio usuário) |
 | Ofertas | Promoções vigentes das barbearias | view `promocao_publica` |
-| Explorar | Catálogo com busca por nome ou cidade | view `barbearia_publica` |
+| Explorar | Busca primeiro: sugestões de cidades e serviços; resultados por nome, cidade, serviço ou descrição | views `barbearia_publica`, `servico_publico` |
 | Barbearia | Serviços, profissionais e ♡ favoritar | views `servico_publico`, `profissional_publico`; tabela `favorito` |
 | Agendar (4 passos) | Serviços → profissional → dia e horário livre → confirmar | RPCs `ocupacao_publica` e `agendar_como_cliente` |
 | Notificações (sino) | Avisos do usuário; marcar como lida | tabela `notificacao` |
@@ -85,7 +85,7 @@ Conta de teste do ambiente local (criada pelo `seed.sql` do site): `cliente@cuth
 ## Testes
 ```bash
 flutter analyze
-flutter test      # 21 testes
+flutter test      # 25 testes
 ```
 
 ## Protótipo de baixa fidelidade
